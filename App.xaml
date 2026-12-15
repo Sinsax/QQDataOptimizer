@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="QQDataOptimizer.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#F2F7FB" Offset="0" />
+                        <GradientStop Color="#EAF5F2" Offset="0.55" />
+                        <GradientStop Color="#F3F5FC" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="SidebarSurfaceBrush" Color="#D9FFFFFF" />
+                    <SolidColorBrush x:Key="GuideBackgroundBrush" Color="#ECFBF7" />
+                    <SolidColorBrush x:Key="GuideBorderBrush" Color="#A7DDD5" />
+                    <SolidColorBrush x:Key="SummaryBackgroundBrush" Color="#EEF9F7" />
+                    <SolidColorBrush x:Key="SummaryBorderBrush" Color="#A4D9D2" />
+                    <SolidColorBrush x:Key="TealTileBackgroundBrush" Color="#D7F5EF" />
+                    <SolidColorBrush x:Key="TealTileForegroundBrush" Color="#0F766E" />
+                    <SolidColorBrush x:Key="BlueTileBackgroundBrush" Color="#DBEAFE" />
+                    <SolidColorBrush x:Key="BlueTileForegroundBrush" Color="#2563EB" />
+                    <SolidColorBrush x:Key="AmberTileBackgroundBrush" Color="#FEF3C7" />
+                    <SolidColorBrush x:Key="AmberTileForegroundBrush" Color="#B45309" />
+                    <SolidColorBrush x:Key="VioletTileBackgroundBrush" Color="#EDE9FE" />
+                    <SolidColorBrush x:Key="VioletTileForegroundBrush" Color="#7C3AED" />
+                    <LinearGradientBrush x:Key="ProgressGradientBrush" StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#0891B2" Offset="0" />
+                        <GradientStop Color="#0D9488" Offset="0.55" />
+                        <GradientStop Color="#2563EB" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#15803D" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#B91C1C" />
+                    <SolidColorBrush x:Key="OnHeroMutedBrush" Color="#E6FFFFFF" />
+                    <SolidColorBrush x:Key="OnHeroOverlayBrush" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="OnHeroBorderBrush" Color="#40FFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#091019" Offset="0" />
+                        <GradientStop Color="#0C171E" Offset="0.55" />
+                        <GradientStop Color="#0E1322" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="SidebarSurfaceBrush" Color="#CC0D151F" />
+                    <SolidColorBrush x:Key="GuideBackgroundBrush" Color="#0D2629" />
+                    <SolidColorBrush x:Key="GuideBorderBrush" Color="#1D4F52" />
+                    <SolidColorBrush x:Key="SummaryBackgroundBrush" Color="#0D2828" />
+                    <SolidColorBrush x:Key="SummaryBorderBrush" Color="#215B57" />
+                    <SolidColorBrush x:Key="TealTileBackgroundBrush" Color="#143D3B" />
+                    <SolidColorBrush x:Key="TealTileForegroundBrush" Color="#5EEAD4" />
+                    <SolidColorBrush x:Key="BlueTileBackgroundBrush" Color="#172E52" />
+                    <SolidColorBrush x:Key="BlueTileForegroundBrush" Color="#93C5FD" />
+                    <SolidColorBrush x:Key="AmberTileBackgroundBrush" Color="#403015" />
+                    <SolidColorBrush x:Key="AmberTileForegroundBrush" Color="#FCD34D" />
+                    <SolidColorBrush x:Key="VioletTileBackgroundBrush" Color="#2B2148" />
+                    <SolidColorBrush x:Key="VioletTileForegroundBrush" Color="#C4B5FD" />
+                    <LinearGradientBrush x:Key="ProgressGradientBrush" StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#22D3EE" Offset="0" />
+                        <GradientStop Color="#2DD4BF" Offset="0.55" />
+                        <GradientStop Color="#60A5FA" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#4ADE80" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#F87171" />
+                    <SolidColorBrush x:Key="OnHeroMutedBrush" Color="#E6FFFFFF" />
+                    <SolidColorBrush x:Key="OnHeroOverlayBrush" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="OnHeroBorderBrush" Color="#40FFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#000000" Offset="0" />
+                        <GradientStop Color="#000000" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="SidebarSurfaceBrush" Color="#000000" />
+                    <SolidColorBrush x:Key="GuideBackgroundBrush" Color="#000000" />
+                    <SolidColorBrush x:Key="GuideBorderBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SummaryBackgroundBrush" Color="#000000" />
+                    <SolidColorBrush x:Key="SummaryBorderBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TealTileBackgroundBrush" Color="#000000" />
+                    <SolidColorBrush x:Key="TealTileForegroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BlueTileBackgroundBrush" Color="#000000" />
+                    <SolidColorBrush x:Key="BlueTileForegroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AmberTileBackgroundBrush" Color="#000000" />
+                    <SolidColorBrush x:Key="AmberTileForegroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="VioletTileBackgroundBrush" Color="#000000" />
+                    <SolidColorBrush x:Key="VioletTileForegroundBrush" Color="#FFFFFF" />
+                    <LinearGradientBrush x:Key="ProgressGradientBrush" StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#FFFFFF" Offset="0" />
+                        <GradientStop Color="#FFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="OnHeroMutedBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="OnHeroOverlayBrush" Color="#000000" />
+                    <SolidColorBrush x:Key="OnHeroBorderBrush" Color="#FFFFFF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- 固定品牌渐变：深浅主题下都使用白字，保持一致的识别度 -->
+            <LinearGradientBrush x:Key="HeroGradientBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#0B4F6C" Offset="0" />
+                <GradientStop Color="#0F766E" Offset="0.56" />
+                <GradientStop Color="#0891B2" Offset="1" />
+            </LinearGradientBrush>
+
+            <!-- 页面基础卡片 -->
+            <Style x:Key="SectionCardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+            <Style x:Key="InsetCardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="12" />
+            </Style>
+            <Style x:Key="IconTileStyle" TargetType="Border">
+                <Setter Property="Width" Value="38" />
+                <Setter Property="Height" Value="38" />
+                <Setter Property="CornerRadius" Value="11" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="SmallIconTileStyle" TargetType="Border" BasedOn="{StaticResource IconTileStyle}">
+                <Setter Property="Width" Value="30" />
+                <Setter Property="Height" Value="30" />
+                <Setter Property="CornerRadius" Value="9" />
+            </Style>
+            <Style x:Key="SectionHeadingStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="CardTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="CaptionStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="MetricValueStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                <Setter Property="MinHeight" Value="40" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="CornerRadius" Value="10" />
+            </Style>
+            <Style x:Key="StepBadgeStyle" TargetType="Border">
+                <Setter Property="Width" Value="26" />
+                <Setter Property="Height" Value="26" />
+                <Setter Property="CornerRadius" Value="13" />
+                <Setter Property="Background" Value="{StaticResource HeroGradientBrush}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

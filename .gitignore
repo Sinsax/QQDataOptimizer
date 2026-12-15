@@ -1,0 +1,33 @@
+# .NET / WinUI 构建产物
+bin/
+obj/
+.vs/
+*.user
+*.userosscache
+*.suo
+*.nupkg
+*.snupkg
+artifacts/
+publish/
+
+# 本地运行产物（数据库、日志、残留临时文件、应用配置）
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.qqdedup.tmp
+settings.json
+
+# 本地快捷方式与系统杂项
+*.lnk
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 本机工具会话与临时状态
+.zcode/
+.workbuddy/
+.workbuddy-*/
+.dsh-acl-recovery/
+.local/
+.ptc-repl-*.js
