@@ -16,7 +16,7 @@ QQ NT 本地数据维护工具（C# / WinUI 3）：扫描、清理多余缩略�
 
 ## 下载
 
-从 [Releases](https://github.com/Sinsax/QQDataOptimizer/releases/latest) 下载 `QQDataOptimizer.exe`，双击运行。
+从 [Releases](https://github.com/Sinsax/QQDataOptimizer/releases/latest) 下载 `QQDataOptimizer.exe`（约 69 MB），双击运行。
 
 - 系统：64 位 Windows 10 19041+ / Windows 11
 - 单文件自包含发布，无需解压或另装 .NET / Windows App SDK 运行时

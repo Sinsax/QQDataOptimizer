@@ -34,7 +34,7 @@ Python 参考实现：旧版项目中的 `QQPic_ThumbCleanup.py`（不在本仓�
 
 # 单文件自包含发布（win-x64）：输出单个 QQDataOptimizer.exe
 # 若之前做过目录发布，先删除 bin\obj 下的 Release 目录，避免复用不含重定向的旧清单
-& "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" ".\QQDataOptimizer.csproj" /restore /p:Platform=x64 /p:Configuration=Release /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishSingleFile=true /p:IncludeAllContentForSelfExtract=true /p:EnableMsixTooling=true /p:DebugType=None /p:DebugSymbols=false /p:PublishDir=... /t:Publish
+& "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" ".\QQDataOptimizer.csproj" /restore /p:Platform=x64 /p:Configuration=Release /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishSingleFile=true /p:EnableCompressionInSingleFile=true /p:IncludeAllContentForSelfExtract=true /p:EnableMsixTooling=true /p:DebugType=None /p:DebugSymbols=false /p:PublishDir=... /t:Publish
 ```
 
 ## 代码规范
