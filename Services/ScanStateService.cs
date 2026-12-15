@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.IO.Enumeration;
 
 namespace QQDataOptimizer.Services;
 
@@ -27,8 +26,7 @@ public static class ScanStateService
                 var monthWatch = Stopwatch.StartNew();
                 var r = await Task.Run(() => PicScanner.ScanMonth(picRoot, month), ct).ConfigureAwait(false);
                 results.Add(r);
-                // 精确统计：Ori 文件数（非基名数）+ Ori 字节 + Thumb 字节
-                var (oriFiles, oriBytes) = await Task.Run(() => CountOriFiles(Path.Combine(picRoot, month, "Ori")), ct).ConfigureAwait(false);
+                var (oriFiles, oriBytes) = await Task.Run(() => CountOriFiles(Path.Combine(picRoot, month, "Ori"), ct), ct).ConfigureAwait(false);
                 files += oriFiles + r.Safe.Count + r.Keep.Count;
                 size += oriBytes + r.SafeBytes + r.KeepBytes;
                 done++;
@@ -60,22 +58,14 @@ public static class ScanStateService
         }
     }
 
-    /// <summary>统计 Ori 目录文件数与字节数（FileSystemEnumerable 零额外 IO）。</summary>
-    private static (long Files, long Bytes) CountOriFiles(string oriDir)
+    /// <summary>统计 Ori 目录文件数与字节数。</summary>
+    private static (long Files, long Bytes) CountOriFiles(string oriDir, CancellationToken ct)
     {
-        if (!Directory.Exists(oriDir))
-            return (0, 0);
         long f = 0, s = 0;
-        var enumerable = new FileSystemEnumerable<long>(oriDir,
-            (ref FileSystemEntry entry) => entry.Length,
-            new EnumerationOptions { RecurseSubdirectories = false })
-        {
-            ShouldIncludePredicate = (ref FileSystemEntry entry) => !entry.IsDirectory,
-        };
-        foreach (var len in enumerable)
+        foreach (var item in FastFileEnumerator.EnumerateFiles(oriDir, recursive: false, ct))
         {
             f++;
-            s += len;
+            s += item.Length;
         }
         return (f, s);
     }
@@ -98,22 +88,10 @@ public static class ScanStateService
                 long f = 0, s = 0;
                 var reportWatch = Stopwatch.StartNew();
                 long lastReport = 0;
-                // FileSystemEnumerable 在目录枚举时直接带出 Length，无需逐文件打开句柄（十几万文件秒级）
-                var enumerable = new FileSystemEnumerable<long>(dir,
-                    (ref FileSystemEntry entry) => entry.Length,
-                    new EnumerationOptions
-                    {
-                        RecurseSubdirectories = true,
-                        IgnoreInaccessible = true,
-                    })
+                foreach (var item in FastFileEnumerator.EnumerateFiles(dir, recursive: true, ct))
                 {
-                    ShouldIncludePredicate = (ref FileSystemEntry entry) => !entry.IsDirectory,
-                };
-                foreach (var len in enumerable)
-                {
-                    ct.ThrowIfCancellationRequested();
                     f++;
-                    s += len;
+                    s += item.Length;
                     if (reportWatch.ElapsedMilliseconds - lastReport >= 150)
                     {
                         lastReport = reportWatch.ElapsedMilliseconds;

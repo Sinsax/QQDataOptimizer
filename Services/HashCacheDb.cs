@@ -88,7 +88,7 @@ public sealed class HashCacheDb : IDisposable
         var m = cmd.Parameters.Add("$m", SqliteType.Real);
         var h = cmd.Parameters.Add("$h", SqliteType.Text);
         var t = cmd.Parameters.Add("$t", SqliteType.Real);
-        var now = DateTime.UtcNow.Subtract(DateTime.UnixEpoch).TotalSeconds;
+        var now = DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds;
         foreach (var (path, size, mtime, md5) in rows)
         {
             p.Value = path;
@@ -135,7 +135,7 @@ public sealed class HashCacheDb : IDisposable
     {
         using var cmd = _conn.CreateCommand();
         cmd.CommandText = "INSERT INTO ops_log (ts, action, mode, detail) VALUES ($t, $a, $m, $d)";
-        cmd.Parameters.AddWithValue("$t", DateTime.UtcNow.Subtract(DateTime.UnixEpoch).TotalSeconds);
+        cmd.Parameters.AddWithValue("$t", DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds);
         cmd.Parameters.AddWithValue("$a", action);
         cmd.Parameters.AddWithValue("$m", mode);
         cmd.Parameters.AddWithValue("$d", detail);
@@ -158,7 +158,7 @@ public sealed class HashCacheDb : IDisposable
             """;
         cmd.Parameters.AddWithValue("$s", scope);
         cmd.Parameters.AddWithValue("$r", root);
-        cmd.Parameters.AddWithValue("$t", DateTime.UtcNow.Subtract(DateTime.UnixEpoch).TotalSeconds);
+        cmd.Parameters.AddWithValue("$t", DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds);
         cmd.Parameters.AddWithValue("$f", files);
         cmd.Parameters.AddWithValue("$z", size);
         cmd.ExecuteNonQuery();
@@ -175,7 +175,7 @@ public sealed class HashCacheDb : IDisposable
         {
             result[reader.GetString(0)] = new DataSourceRow(
                 reader.GetString(0), reader.GetString(1),
-                DateTime.UnixEpoch.AddSeconds(reader.GetDouble(2)).ToLocalTime(),
+                new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(reader.GetDouble(2)).ToLocalTime(),
                 reader.GetInt64(3), reader.GetInt64(4));
         }
         return result;
@@ -245,7 +245,7 @@ public sealed class HashCacheDb : IDisposable
         while (reader.Read())
         {
             var ts = reader.GetDouble(0);
-            var dt = DateTime.UnixEpoch.AddSeconds(ts).ToLocalTime();
+            var dt = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(ts).ToLocalTime();
             result.Add(new OpsEntry(dt, reader.GetString(1), reader.GetString(2), reader.GetString(3)));
         }
         return result;

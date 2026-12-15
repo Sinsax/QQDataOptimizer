@@ -1,5 +1,3 @@
-using System.IO.Enumeration;
-
 namespace QQDataOptimizer.Services;
 
 public record FileEntry(string Path, long Size, DateTime LastWriteUtc, long NLink);
@@ -39,31 +37,15 @@ public static class PicScanner
         return result;
     }
 
-    private static FileEntry ToEntry(ref FileSystemEntry entry)
-        => new(entry.ToFullPath(), entry.Length, entry.LastWriteTimeUtc.UtcDateTime, 1);
-
-    /// <summary>枚举 Ori 一级文件，收集已知扩展名的基名；FileSystemEnumerable 直接带出目录项信息，避免逐文件 new FileInfo。</summary>
+    /// <summary>枚举 Ori 一级文件，收集已知扩展名的基名。</summary>
     private static HashSet<string> CollectOriBases(string oriDir)
     {
         var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (!Directory.Exists(oriDir))
-            return set;
-
-        var options = new EnumerationOptions
+        foreach (var item in FastFileEnumerator.EnumerateFiles(oriDir, recursive: false))
         {
-            RecurseSubdirectories = false,
-            IgnoreInaccessible = true,
-            AttributesToSkip = 0,
-        };
-        var files = new FileSystemEnumerable<string>(oriDir,
-            (ref FileSystemEntry entry) => Path.GetFileNameWithoutExtension(entry.FileName).ToString(),
-            options)
-        {
-            ShouldIncludePredicate = (ref FileSystemEntry entry) =>
-                !entry.IsDirectory && Constants.KnownExts.Contains(Path.GetExtension(entry.FileName).ToString()),
-        };
-        foreach (var baseName in files)
-            set.Add(baseName);
+            if (Constants.KnownExts.Contains(Path.GetExtension(item.Name)))
+                set.Add(Path.GetFileNameWithoutExtension(item.Name));
+        }
         return set;
     }
 
@@ -78,48 +60,35 @@ public static class PicScanner
         var keepVariants = new Dictionary<string, Dictionary<string, FileEntry>>(StringComparer.OrdinalIgnoreCase);
         long safeBytes = 0, keepBytes = 0;
 
-        if (Directory.Exists(tDir))
+        foreach (var item in FastFileEnumerator.EnumerateFiles(tDir, recursive: false))
         {
-            // 一次目录枚举同时拿到路径、大小、mtime；不再对每个文件做 FileInfo 额外系统调用。
-            var options = new EnumerationOptions
+            var entry = new FileEntry(item.FullPath, item.Length, item.LastWriteUtc, 1);
+            var path = entry.Path;
+            if (!Constants.KnownExts.Contains(Path.GetExtension(path)))
             {
-                RecurseSubdirectories = false,
-                IgnoreInaccessible = true,
-                AttributesToSkip = 0,
-            };
-            var files = new FileSystemEnumerable<FileEntry>(tDir, ToEntry, options)
+                keep.Add(entry);
+                keepBytes += entry.Size;
+                continue;
+            }
+            var name = Path.GetFileName(path);
+            var baseName = Constants.GetBaseName(name);
+            if (oriBases.Contains(baseName))
             {
-                ShouldIncludePredicate = (ref FileSystemEntry entry) => !entry.IsDirectory,
-            };
-            foreach (var entry in files)
+                safe.Add(entry);
+                safeBytes += entry.Size;
+            }
+            else
             {
-                var path = entry.Path;
-                if (!Constants.KnownExts.Contains(Path.GetExtension(path)))
+                keep.Add(entry);
+                keepBytes += entry.Size;
+                var match = Constants.SuffixRegex.Match(name);
+                var variant = match.Success ? "_" + match.Groups[1].Value : "plain";
+                if (!keepVariants.TryGetValue(baseName, out var d))
                 {
-                    keep.Add(entry);
-                    keepBytes += entry.Size;
-                    continue;
+                    d = new Dictionary<string, FileEntry>(StringComparer.OrdinalIgnoreCase);
+                    keepVariants[baseName] = d;
                 }
-                var name = Path.GetFileName(path);
-                var baseName = Constants.GetBaseName(name);
-                if (oriBases.Contains(baseName))
-                {
-                    safe.Add(entry);
-                    safeBytes += entry.Size;
-                }
-                else
-                {
-                    keep.Add(entry);
-                    keepBytes += entry.Size;
-                    var match = Constants.SuffixRegex.Match(name);
-                    var variant = match.Success ? "_" + match.Groups[1].Value : "plain";
-                    if (!keepVariants.TryGetValue(baseName, out var d))
-                    {
-                        d = new Dictionary<string, FileEntry>(StringComparer.OrdinalIgnoreCase);
-                        keepVariants[baseName] = d;
-                    }
-                    d[variant] = entry;
-                }
+                d[variant] = entry;
             }
         }
 

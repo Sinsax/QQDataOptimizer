@@ -80,8 +80,7 @@ public static class WorkflowService
                 var phaseWatch = Stopwatch.StartNew();
                 try
                 {
-                    var order = promote.Order.Split(',',
-                        StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+                    var order = TextUtil.SplitTrimmed(promote.Order, ',').ToList();
                     if (order.Count == 0)
                         order = Settings.RecommendedPromoteOrder.Split(',').ToList();
                     var total = snapshot.Sum(r => r.KeepVariants.Count);
@@ -157,7 +156,7 @@ public static class WorkflowService
     {
         if (string.IsNullOrWhiteSpace(input))
             return null;
-        return input.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return TextUtil.SplitTrimmed(input, ',');
     }
 
     /// <summary>修剪 hash_cache 中已不存在的路径（覆盖 Ori 月份目录 + Emoji + Video）。</summary>

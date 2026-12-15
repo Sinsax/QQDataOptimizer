@@ -1,39 +1,35 @@
-using Microsoft.UI.Xaml;
+using System.Windows;
+using System.Windows.Threading;
 using QQDataOptimizer.Services;
 
 namespace QQDataOptimizer;
 
 public partial class App : Application
 {
-    private Window? _window;
-
-    public App()
+    protected override void OnStartup(StartupEventArgs e)
     {
-        InitializeComponent();
+        base.OnStartup(e);
         AppLog.Initialize();
         AppLog.Info("应用", $"启动：.NET={Environment.Version}，系统={Environment.OSVersion}，64位={Environment.Is64BitProcess}，CPU={Environment.ProcessorCount}");
 
-        UnhandledException += (_, e) =>
-            AppLog.Error("应用", "UI 线程未处理异常", e.Exception);
-        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         {
-            var ex = e.ExceptionObject as Exception;
-            AppLog.Error("应用", $"后台未处理异常（IsTerminating={e.IsTerminating}）", ex);
+            var ex = args.ExceptionObject as Exception;
+            AppLog.Error("应用", $"后台未处理异常（IsTerminating={args.IsTerminating}）", ex);
         };
-        TaskScheduler.UnobservedTaskException += (_, e) =>
+        TaskScheduler.UnobservedTaskException += (_, args) =>
         {
-            AppLog.Error("应用", "未观察的任务异常", e.Exception);
-            e.SetObserved();
+            AppLog.Error("应用", "未观察的任务异常", args.Exception);
+            args.SetObserved();
         };
-    }
 
-    protected override void OnLaunched(LaunchActivatedEventArgs args)
-    {
         try
         {
             AppLog.Info("应用", "正在创建主窗口");
-            _window = new MainWindow();
-            _window.Activate();
+            var window = new MainWindow();
+            MainWindow = window;
+            window.Show();
             AppLog.Info("应用", "主窗口已显示");
         }
         catch (Exception ex)
@@ -41,5 +37,17 @@ public partial class App : Application
             AppLog.Error("应用", "启动主窗口失败", ex);
             throw;
         }
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        AppLog.Error("应用", "UI 线程未处理异常", e.Exception);
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        AppLog.Info("应用", "应用退出");
+        AppLog.Shutdown();
+        base.OnExit(e);
     }
 }

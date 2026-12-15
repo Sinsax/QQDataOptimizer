@@ -43,7 +43,7 @@ public static class AppLog
     {
         get
         {
-            var today = DateOnly.FromDateTime(DateTime.Now);
+            var today = DateTime.Now;
             lock (Gate)
             {
                 try
@@ -63,7 +63,7 @@ public static class AppLog
     private static string DefaultDirectory()
         => Path.Combine(Settings.DefaultConfigDir, "logs");
 
-    private static string FileName(DateOnly date) => $"qqdo-{date:yyyyMMdd}.log";
+    private static string FileName(DateTime date) => $"qqdo-{date:yyyyMMdd}.log";
 
     /// <summary>指定日志目录；传 null 恢复默认目录。目录不存在会自动创建。</summary>
     public static void Initialize(string? directory = null)
@@ -103,7 +103,7 @@ public static class AppLog
             {
                 EnsureInitializedLocked();
                 Directory.CreateDirectory(_directory);
-                var path = Path.Combine(_directory, FileName(DateOnly.FromDateTime(now)));
+                var path = Path.Combine(_directory, FileName(now));
                 var bytes = Utf8NoBom.GetBytes(line + Environment.NewLine);
                 // 每次追加后就关闭：运行期间普通文本编辑器也能直接打开日志（不会遇到共享冲突）。
                 using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite,

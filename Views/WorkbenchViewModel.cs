@@ -708,24 +708,31 @@ public sealed class WorkbenchViewModel : TaskViewModelBase
         }
     }
 
-    private async Task BrowseAsync()
+    private Task BrowseAsync()
     {
-        var picker = new Windows.Storage.Pickers.FolderPicker();
-        picker.FileTypeFilter.Add("*");
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, AppState.WindowHandle);
-        var folder = await picker.PickSingleFolderAsync();
-        if (folder is not null)
-            DataRoot = folder.Path;
+        using var dialog = new System.Windows.Forms.FolderBrowserDialog();
+        dialog.Description = "选择 QQ 数据目录（包含 Pic、Video、Emoji）";
+        dialog.ShowNewFolderButton = false;
+        if (!string.IsNullOrWhiteSpace(DataRoot) && Directory.Exists(DataRoot))
+            dialog.SelectedPath = DataRoot;
+        if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK && !string.IsNullOrWhiteSpace(dialog.SelectedPath))
+            DataRoot = dialog.SelectedPath;
+        return Task.CompletedTask;
     }
 
-    private async Task BrowseDbAsync()
+    private Task BrowseDbAsync()
     {
-        var picker = new Windows.Storage.Pickers.FileOpenPicker();
-        picker.FileTypeFilter.Add(".db");
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, AppState.WindowHandle);
-        var file = await picker.PickSingleFileAsync();
-        if (file is not null)
-            DbPath = file.Path;
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "选择数据库文件",
+            Filter = "SQLite 数据库 (*.db)|*.db|所有文件 (*.*)|*.*",
+            CheckFileExists = true,
+        };
+        if (!string.IsNullOrWhiteSpace(DbPath))
+            dialog.FileName = DbPath;
+        if (dialog.ShowDialog() == true)
+            DbPath = dialog.FileName;
+        return Task.CompletedTask;
     }
 
     private void OpenLogs()
@@ -747,19 +754,24 @@ public sealed class WorkbenchViewModel : TaskViewModelBase
     {
         if (Snapshot.Count == 0)
             return;
-        var picker = new Windows.Storage.Pickers.FileSavePicker();
-        picker.FileTypeChoices.Add("CSV 文件", new List<string> { ".csv" });
-        picker.SuggestedFileName = $"扫描统计_{DateTime.Now:yyyyMMdd_HHmmss}";
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, AppState.WindowHandle);
-        var file = await picker.PickSaveFileAsync();
-        if (file is null)
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "导出扫描统计",
+            Filter = "CSV 文件 (*.csv)|*.csv",
+            DefaultExt = ".csv",
+            FileName = $"扫描统计_{DateTime.Now:yyyyMMdd_HHmmss}.csv",
+            OverwritePrompt = true,
+        };
+        if (dialog.ShowDialog() != true)
             return;
+        var file = dialog.FileName;
         var sb = new System.Text.StringBuilder();
         sb.AppendLine("月份,Ori基名,Thumb总数,Safe数,Keep数,Safe大小,Keep大小");
         foreach (var r in Snapshot)
             sb.AppendLine($"{r.Month},{r.OriCount},{r.Safe.Count + r.Keep.Count},{r.Safe.Count},{r.Keep.Count},{r.SafeBytes},{r.KeepBytes}");
-        await File.WriteAllTextAsync(file.Path, sb.ToString(), System.Text.Encoding.UTF8);
-        EmitLog($"已导出 {file.Path}（{Snapshot.Count} 行）。");
+        var text = sb.ToString();
+        await Task.Run(() => File.WriteAllText(file, text, System.Text.Encoding.UTF8));
+        EmitLog($"已导出 {file}（{Snapshot.Count} 行）。");
     }
 
     // ======================= 动态操作引导 =======================
@@ -1198,7 +1210,7 @@ public sealed class WorkbenchViewModel : TaskViewModelBase
             AppLog.Info("操作", $"用户开始优化：范围={scopeName}，清理={doClean}，补回原图={doPromote}，去重={DoDedup}，去重重建缓存={RebuildCache}");
 
             var minSize = AppState.Settings.DedupMinSize;
-            var threads = Math.Clamp(Environment.ProcessorCount, 1, 8);
+            var threads = Math.Min(Math.Max(Environment.ProcessorCount, 1), 8);
             // 独立后台线程承载整次优化；所有阶段共享取消令牌，停止按钮可随时请求取消。
             var r = await RunOnDedicatedThread(() => WorkflowService.ExecuteAsync(picRoot,
                 AppState.Settings.ResolveDbPath(),

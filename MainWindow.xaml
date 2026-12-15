@@ -1,57 +1,474 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Window
-    x:Class="QQDataOptimizer.MainWindow"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="using:QQDataOptimizer.Controls">
+<Window x:Class="QQDataOptimizer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:common="clr-namespace:QQDataOptimizer.Common"
+        Title="QQ 数据优化" Width="1120" Height="780" MinWidth="980" MinHeight="680"
+        WindowStartupLocation="CenterScreen" Background="#F1F5F9"
+        FontFamily="Microsoft YaHei UI" FontSize="13">
+    <Window.Resources>
+        <common:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <common:InverseBoolToVisibilityConverter x:Key="InvBoolToVis" />
 
-    <Grid Background="{ThemeResource AppBackgroundBrush}">
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#DDE4EE" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#0F172A" />
+        </Style>
+
+        <Style x:Key="HintText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#64748B" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="InputTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#F8FAFC" />
+            <Setter Property="Foreground" Value="#0F172A" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <Style x:Key="CheckItem" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#0F172A" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#0F172A" />
+            <Setter Property="Background" Value="#E2E8F0" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="13,7" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.9" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.78" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Background" Value="#E2E8F0" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="Foreground" Value="#0F172A" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Background" Value="#0EA5E9" />
+            <Setter Property="BorderBrush" Value="#0EA5E9" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Background" Value="#FEE2E2" />
+            <Setter Property="BorderBrush" Value="#DC2626" />
+            <Setter Property="Foreground" Value="#B91C1C" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="54" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- 单页工作台顶部栏：品牌 + 信任提示，不再有页面切换 -->
-        <Border Grid.Row="0" Background="Transparent" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="0,0,0,1" Padding="22,0">
+        <Border Grid.Row="0" Background="#0F172A" Padding="24,14">
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource HeroGradientBrush}">
-                        <SymbolIcon Symbol="Repair" Foreground="White" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="38" Height="38" CornerRadius="11" Background="#0EA5E9" Margin="0,0,12,0">
+                        <TextBlock Text="Q" Foreground="White" FontSize="21" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="QQ 数据优化" FontSize="15" FontWeight="Bold" />
-                        <TextBlock Text="安全 · 清晰 · 可恢复" FontSize="10" Margin="0,-2,0,0"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <StackPanel>
+                        <TextBlock Text="QQ 数据优化" Foreground="White" FontSize="20" FontWeight="Bold" />
+                        <TextBlock Text="本地处理 · 只读扫描 · 一页完成" Foreground="#94A3B8" FontSize="12" />
                     </StackPanel>
                 </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <SymbolIcon Symbol="ProtectedDocument" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="本地处理 · 只读扫描 · 一页完成" FontSize="11"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                </StackPanel>
+                <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#94A3B8"
+                           Text="仅在本机处理，不上传数据" />
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1" x:Name="ContentHost" SizeChanged="ContentHost_SizeChanged">
+        <Grid Grid.Row="1" Margin="20,16,20,20">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition x:Name="RightColumn" Width="290" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="300" />
             </Grid.ColumnDefinitions>
 
-            <Frame x:Name="ContentFrame" Grid.Column="0" />
+            <ScrollViewer x:Name="MainScroll" Grid.Column="0" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled" Padding="0,0,10,0">
+                <StackPanel>
+                    <!-- 动态引导 Hero -->
+                    <Border CornerRadius="14" Padding="22,18">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#0F766E" Offset="0" />
+                                <GradientStop Color="#0EA5E9" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <Border Background="#33FFFFFF" CornerRadius="10" Padding="10,4" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding GuideStepLabel}" Foreground="White" FontSize="12" FontWeight="SemiBold" />
+                            </Border>
+                            <TextBlock Text="{Binding GuideTitle}" Foreground="White" FontSize="24" FontWeight="Bold"
+                                       Margin="0,10,0,4" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding GuideText}" Foreground="#E0F2FE" FontSize="13" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
 
-            <Border x:Name="RightPane" Grid.Column="1"
-                    Background="{ThemeResource SidebarSurfaceBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1,0,0,0">
-                <controls:RightPanelControl x:Name="RightPanel"
-                                            RefreshRequested="RightPanel_RefreshRequested" />
+                    <!-- 第 0 步：扫描数据 -->
+                    <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="28" Height="28" CornerRadius="14" Background="#0EA5E9" VerticalAlignment="Center">
+                                    <TextBlock Text="0" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="10,0,10,0" VerticalAlignment="Center">
+                                    <TextBlock Text="扫描数据" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock Text="{Binding ScanStatusText}" Style="{StaticResource HintText}" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button x:Name="ScanButton" Content="{Binding ScanButtonText}" Command="{Binding ScanCommand}"
+                                            Style="{StaticResource PrimaryButton}" MinWidth="116" Margin="0,0,8,0"
+                                            ToolTip="{Binding ScanButtonHelpText}" />
+                                    <Button x:Name="BrowseButton" Content="选择文件夹…" Command="{Binding BrowseCommand}"
+                                            Style="{StaticResource SecondaryButton}" IsEnabled="{Binding CanEditSettings}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBox Text="{Binding DataRoot, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                     Style="{StaticResource InputTextBox}" Margin="0,12,0,0"
+                                     IsEnabled="{Binding CanEditSettings}"
+                                     ToolTip="选择 QQ NT 数据目录（通常包含 Pic、Video、Emoji）" />
+                            <TextBlock Text="{Binding DataRootHint}" Visibility="{Binding ShowDataRootHint, Converter={StaticResource BoolToVis}}"
+                                       Style="{StaticResource HintText}" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding DataRootHint}" Visibility="{Binding ShowDataRootWarning, Converter={StaticResource BoolToVis}}"
+                                       Foreground="#DC2626" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0" />
+
+                            <WrapPanel Margin="0,10,0,0">
+                                <Border Background="#F1F5F9" CornerRadius="8" Padding="10,5" Margin="0,0,8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="图片  " Foreground="#64748B" />
+                                        <TextBlock Text="{Binding PicCountText}" FontWeight="SemiBold" Foreground="#0F172A" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#F1F5F9" CornerRadius="8" Padding="10,5" Margin="0,0,8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="视频  " Foreground="#64748B" />
+                                        <TextBlock Text="{Binding VideoCountText}" FontWeight="SemiBold" Foreground="#0F172A" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#F1F5F9" CornerRadius="8" Padding="10,5" Margin="0,0,0,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="表情  " Foreground="#64748B" />
+                                        <TextBlock Text="{Binding EmojiCountText}" FontWeight="SemiBold" Foreground="#0F172A" />
+                                    </StackPanel>
+                                </Border>
+                            </WrapPanel>
+
+                            <TextBlock Text="{Binding ProcessingProgressText}" Foreground="#0369A1" FontWeight="SemiBold" Margin="0,5,0,0" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding ScanButtonHelpText}" Style="{StaticResource HintText}" Margin="0,4,0,0" />
+                            <TextBlock Text="先扫描数据，完成后解锁下方选项。" Visibility="{Binding ShowLockedHint, Converter={StaticResource BoolToVis}}"
+                                       Foreground="#B45309" FontSize="12" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 左列：步骤 1/2 与高级选项 -->
+                        <StackPanel Grid.Column="0">
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="28" Height="28" CornerRadius="14" Background="#0EA5E9">
+                                            <TextBlock Text="1" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Text="要处理什么？" Style="{StaticResource SectionTitle}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <TextBlock Text="扫描后解锁，可多选；三者全选自动选中「全部」并联动。" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+                                    <WrapPanel Margin="0,10,0,0">
+                                        <CheckBox Content="图片" IsChecked="{Binding ProcessImages, Mode=TwoWay}" IsEnabled="{Binding CanEditOptions}"
+                                                  Opacity="{Binding ImageTypeOpacity}" ToolTip="{Binding ImageTypeHelpText}" Style="{StaticResource CheckItem}" />
+                                        <CheckBox Content="表情" IsChecked="{Binding ProcessEmoji, Mode=TwoWay}" IsEnabled="{Binding CanEditOptions}"
+                                                  Opacity="{Binding EmojiTypeOpacity}" ToolTip="{Binding EmojiTypeHelpText}" Style="{StaticResource CheckItem}" />
+                                        <CheckBox Content="视频" IsChecked="{Binding ProcessVideo, Mode=TwoWay}" IsEnabled="{Binding CanEditOptions}"
+                                                  Opacity="{Binding VideoTypeOpacity}" ToolTip="{Binding VideoTypeHelpText}" Style="{StaticResource CheckItem}" />
+                                        <CheckBox Content="全部" IsChecked="{Binding ProcessAll, Mode=TwoWay}" IsEnabled="{Binding CanEditOptions}"
+                                                  Opacity="{Binding AllTypesOptionOpacity}" ToolTip="{Binding AllTypesHelpText}" Style="{StaticResource CheckItem}" />
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding TypeProcessedHint}" Foreground="#B45309" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                    <TextBlock Text="{Binding ScopeDescription}" Style="{StaticResource HintText}" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="28" Height="28" CornerRadius="14" Background="#0EA5E9">
+                                            <TextBlock Text="2" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Text="要做什么？" Style="{StaticResource SectionTitle}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <TextBlock Text="扫描后解锁，可多选；不确定就保持默认。" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="10" Margin="0,10,0,0">
+                                        <StackPanel>
+                                            <CheckBox Content="清理多余缩略图" IsChecked="{Binding DoClean, Mode=TwoWay}"
+                                                      IsEnabled="{Binding CanEditCleanPromote}" Opacity="{Binding CleanOptionOpacity}"
+                                                      ToolTip="{Binding CleanOptionHelpText}" Style="{StaticResource CheckItem}" />
+                                            <TextBlock Text="已有原图时删除多余缩略图；默认移到回收站，可恢复。" Style="{StaticResource HintText}" Margin="22,3,0,0" />
+                                            <StackPanel Visibility="{Binding CleanSettingsVisible, Converter={StaticResource BoolToVis}}" Margin="22,8,0,0">
+                                                <TextBlock Text="清理方式" Foreground="#475569" FontSize="12" />
+                                                <ComboBox SelectedIndex="{Binding CleanMode, Mode=TwoWay}" Margin="0,4,0,0" IsEnabled="{Binding CanEditCleanPromote}">
+                                                    <ComboBoxItem Content="移到回收站（推荐，可恢复）" />
+                                                    <ComboBoxItem Content="永久删除（不可恢复）" />
+                                                </ComboBox>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="10" Margin="0,8,0,0">
+                                        <StackPanel>
+                                            <CheckBox Content="补回缺失原图" IsChecked="{Binding DoPromote, Mode=TwoWay}"
+                                                      IsEnabled="{Binding CanEditCleanPromote}" Opacity="{Binding PromoteOptionOpacity}"
+                                                      ToolTip="{Binding PromoteOptionHelpText}" Style="{StaticResource CheckItem}" />
+                                            <TextBlock Text="原图缺失时，按实际像素选择最高画质档位补回为原图。" Style="{StaticResource HintText}" Margin="22,3,0,0" />
+                                            <StackPanel Visibility="{Binding PromoteSettingsVisible, Converter={StaticResource BoolToVis}}" Margin="22,8,0,0">
+                                                <CheckBox Content="移动源缩略图（默认关闭，复制更安全）" IsChecked="{Binding PromoteMove, Mode=TwoWay}"
+                                                          IsEnabled="{Binding CanEditCleanPromote}" Style="{StaticResource CheckItem}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="10" Margin="0,8,0,0">
+                                        <StackPanel>
+                                            <CheckBox Content="合并重复文件（硬链接）" IsChecked="{Binding DoDedup, Mode=TwoWay}"
+                                                      IsEnabled="{Binding CanEditOptions}" Opacity="{Binding DedupOptionOpacity}"
+                                                      ToolTip="{Binding DedupOptionHelpText}" Style="{StaticResource CheckItem}" />
+                                            <TextBlock Text="相同内容只保留一份物理数据；文件名、目录和预览不变。" Style="{StaticResource HintText}" Margin="22,3,0,0" />
+                                            <TextBlock Text="{Binding DedupOptionHelpText}" Style="{StaticResource HintText}" Margin="22,5,0,0"
+                                                       Visibility="{Binding DedupSettingsVisible, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <Expander Header="高级选项与诊断" Margin="0,14,0,0" Background="White" Foreground="#0F172A"
+                                      BorderBrush="#DDE4EE" BorderThickness="1" Padding="10">
+                                <StackPanel Margin="2,8,2,4">
+                                    <TextBlock Text="月份筛选（留空=全部；例：2025-11,2026-01）" Style="{StaticResource HintText}" />
+                                    <TextBox Text="{Binding Months, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                             Style="{StaticResource InputTextBox}" IsEnabled="{Binding CanEditOptions}" Margin="0,4,0,0" />
+                                    <CheckBox Content="重建哈希缓存（忽略已有缓存）" IsChecked="{Binding RebuildCache, Mode=TwoWay}"
+                                              IsEnabled="{Binding CanEditOptions}" Style="{StaticResource CheckItem}" Margin="0,10,0,0" />
+                                    <TextBlock Text="数据库路径（留空使用默认）" Style="{StaticResource HintText}" Margin="0,10,0,0" />
+                                    <Grid Margin="0,4,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding DbPath, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                 Style="{StaticResource InputTextBox}" IsEnabled="{Binding CanEditSettings}" />
+                                        <Button Grid.Column="1" Content="选择…" Command="{Binding BrowseDbCommand}"
+                                                Style="{StaticResource SecondaryButton}" IsEnabled="{Binding CanEditSettings}" Margin="8,0,0,0" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding DbInfoText}" Style="{StaticResource HintText}" Margin="0,6,0,0" />
+                                    <TextBlock Text="{Binding LogFolderText}" Style="{StaticResource HintText}" Margin="0,4,0,0" />
+                                    <WrapPanel Margin="0,10,0,0">
+                                        <Button Content="打开日志文件夹" Command="{Binding OpenLogsCommand}"
+                                                Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" />
+                                        <Button Content="导出扫描 CSV" Command="{Binding ExportCommand}"
+                                                Style="{StaticResource SecondaryButton}" Margin="0,0,0,6" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+
+                        <!-- 右列：运行进度与确认执行 -->
+                        <StackPanel Grid.Column="2">
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="运行进度" Style="{StaticResource SectionTitle}" />
+                                    <Grid Margin="0,10,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="StatusText" Text="准备就绪" Foreground="#334155" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        <Button x:Name="StopButton" Grid.Column="1" Content="停止" Click="StopButton_Click"
+                                                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
+                                                IsEnabled="False" Style="{StaticResource DangerButton}" Padding="12,4" />
+                                    </Grid>
+                                    <ProgressBar x:Name="Progress" Height="8" Margin="0,10,0,0" Minimum="0" Maximum="100" Value="0"
+                                                 Foreground="#0EA5E9" Background="#E2E8F0" />
+                                    <Expander x:Name="LogExpander" Header="运行日志（最近 200 行）" IsExpanded="False" Margin="0,10,0,0">
+                                        <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                                 Height="170" FontFamily="Consolas" FontSize="12"
+                                                 Background="#0F172A" Foreground="#E2E8F0" BorderThickness="0" Padding="8" Margin="0,6,0,0" />
+                                    </Expander>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="28" Height="28" CornerRadius="14" Background="#0EA5E9">
+                                            <TextBlock Text="3" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Text="确认并开始" Style="{StaticResource SectionTitle}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding PlanSummary}" TextWrapping="Wrap" Foreground="#0F172A" Margin="0,10,0,0" LineHeight="20" />
+                                    <TextBlock Text="{Binding SafetyNote}" TextWrapping="Wrap" Foreground="#B45309" FontSize="12" Margin="0,8,0,0" />
+                                    <Button x:Name="ExecuteButton" Content="{Binding ExecuteButtonText}" Command="{Binding ExecuteCommand}"
+                                            IsEnabled="{Binding CanStartSelectedPlan}" Style="{StaticResource PrimaryButton}"
+                                            Margin="0,12,0,0" Padding="16,10" FontSize="14" ToolTip="{Binding ExecuteButtonHelpText}" />
+                                    <TextBlock Text="{Binding ExecuteButtonHelpText}" Style="{StaticResource HintText}" Margin="0,6,0,0" />
+
+                                    <Border Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}"
+                                            Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,12,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="本次结果" FontWeight="SemiBold" Foreground="#065F46" />
+                                            <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" Foreground="#064E3B" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Visibility="{Binding HasSpaceReport, Converter={StaticResource BoolToVis}}"
+                                            Background="#F0F9FF" BorderBrush="#7DD3FC" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,12,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="空间占用汇报" FontWeight="SemiBold" Foreground="#0369A1" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                <TextBlock Text="{Binding SpaceHeadlineAmount}" FontSize="28" FontWeight="Bold" Foreground="#0284C7" />
+                                                <TextBlock Text="{Binding SpaceHeadlineLabel}" Foreground="#0369A1" VerticalAlignment="Bottom" Margin="4,0,0,4" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding SpaceHeadlineDetail}" Foreground="#0C4A6E" FontSize="12" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding SpaceBreakdown}" Foreground="#0F172A" TextWrapping="Wrap" Margin="0,6,0,0" LineHeight="19" />
+                                            <TextBlock Text="{Binding SpaceNetText}" Foreground="#0F172A" TextWrapping="Wrap" Margin="0,6,0,0" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 右侧状态栏 -->
+            <Border Grid.Column="2" Background="White" CornerRadius="12" BorderBrush="#DDE4EE" BorderThickness="1" Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="当前状态" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
+                            <TextBlock Text="数据源 · 磁盘 · 最近操作" FontSize="12" Foreground="#64748B" Margin="0,2,0,0" />
+
+                            <Border Background="#F8FAFC" CornerRadius="8" Padding="10" Margin="0,12,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="最近一次扫描" FontSize="12" Foreground="#64748B" />
+                                    <TextBlock x:Name="SidebarScanTime" Text="尚未扫描" FontSize="22" FontWeight="Bold" Foreground="#0F172A" Margin="0,2,0,0" />
+                                    <TextBlock x:Name="SidebarScanDetail" Text="点击下方「重新扫描」开始" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="数据源" FontWeight="SemiBold" Margin="0,14,0,6" Foreground="#0F172A" />
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="图片" Foreground="#475569" />
+                                <TextBlock x:Name="SidebarPic" Grid.Column="1" FontWeight="SemiBold" Foreground="#0F172A" Text="未扫描" />
+                            </Grid>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="表情" Foreground="#475569" />
+                                <TextBlock x:Name="SidebarEmoji" Grid.Column="1" FontWeight="SemiBold" Foreground="#0F172A" Text="未扫描" />
+                            </Grid>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="视频" Foreground="#475569" />
+                                <TextBlock x:Name="SidebarVideo" Grid.Column="1" FontWeight="SemiBold" Foreground="#0F172A" Text="未扫描" />
+                            </Grid>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="磁盘可用" Foreground="#475569" />
+                                <TextBlock x:Name="SidebarDrive" Grid.Column="1" FontWeight="SemiBold" Foreground="#0F172A" Text="—" />
+                            </Grid>
+
+                            <TextBlock Text="最近操作" FontWeight="SemiBold" Margin="0,14,0,2" Foreground="#0F172A" />
+                            <ItemsControl x:Name="SidebarOpsList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,8">
+                                            <StackPanel>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#0F172A" />
+                                                    <TextBlock Text="{Binding Time}" Grid.Column="1" Foreground="#64748B" FontSize="11" Margin="8,0,0,0" />
+                                                </Grid>
+                                                <TextBlock Text="{Binding Detail}" Foreground="#475569" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Name="SidebarNoOpsText" Text="暂无操作记录" Foreground="#94A3B8" FontSize="12" Margin="0,6,0,0" />
+                            <TextBlock Text="耗时和错误会写入本地日志，默认保留 14 天。" Foreground="#94A3B8" FontSize="11" TextWrapping="Wrap" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="1" Margin="0,10,0,0">
+                        <Button Content="重新扫描" Click="SidebarRescanButton_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,0,8" />
+                        <Button Content="打开日志文件夹" Click="SidebarOpenLogsButton_Click" Style="{StaticResource SecondaryButton}" />
+                    </StackPanel>
+                </Grid>
             </Border>
         </Grid>
     </Grid>

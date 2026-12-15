@@ -26,6 +26,14 @@ public static class UiFormat
     {
         if (string.IsNullOrWhiteSpace(input))
             return null;
-        return input.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var parts = input.Split(',');
+        var result = new List<string>();
+        foreach (var part in parts)
+        {
+            var trimmed = part.Trim();
+            if (trimmed.Length > 0)
+                result.Add(trimmed);
+        }
+        return result;
     }
 }

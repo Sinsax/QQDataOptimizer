@@ -1,4 +1,5 @@
-using System.Text.Json;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Json;
 
 namespace QQDataOptimizer.Services;
 
@@ -9,6 +10,7 @@ public sealed class Settings
     public string PicRoot { get; set; } = "";
     public string Months { get; set; } = "";
     public int BatchSize { get; set; } = 1000;
+
     /// <summary>默认最高画质档位：_720（实测 1280px 级）> _0（648px 级）> _198（198px 级）。</summary>
     public const string RecommendedPromoteOrder = "720,0,198";
 
@@ -30,7 +32,10 @@ public sealed class Settings
             return RecommendedPromoteOrder;
 
         var trimmed = value.Trim();
-        var parts = trimmed.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var parts = trimmed.Split(',');
+        for (var i = 0; i < parts.Length; i++)
+            parts[i] = parts[i].Trim();
+        parts = parts.Where(p => p.Length > 0).ToArray();
         if (parts.Length == 0)
             return RecommendedPromoteOrder;
 
@@ -45,7 +50,15 @@ public sealed class Settings
     public string DbPath { get; set; } = "";
 
     public static string DefaultConfigDir
-        => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "QQDataOptimizer");
+    {
+        get
+        {
+            var overrideDir = Environment.GetEnvironmentVariable("QQDATAOPTIMIZER_CONFIG_DIR");
+            if (!string.IsNullOrWhiteSpace(overrideDir))
+                return overrideDir;
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "QQDataOptimizer");
+        }
+    }
 
     /// <summary>解析数据根目录：优先 DataRoot，否则从 PicRoot 推导（nt_data）。</summary>
     public string ResolveDataRoot()
@@ -80,8 +93,26 @@ public sealed class Settings
         try
         {
             var file = Path.Combine(DefaultConfigDir, "settings.json");
-            if (File.Exists(file))
-                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(file)) ?? new Settings();
+            if (!File.Exists(file))
+                return new Settings();
+
+            using var stream = File.OpenRead(file);
+            var serializer = new DataContractJsonSerializer(typeof(SettingsDto));
+            var dto = serializer.ReadObject(stream) as SettingsDto;
+            if (dto is null)
+                return new Settings();
+
+            return new Settings
+            {
+                DataRoot = dto.DataRoot ?? "",
+                PicRoot = dto.PicRoot ?? "",
+                Months = dto.Months ?? "",
+                BatchSize = dto.BatchSize,
+                PromoteOrder = dto.PromoteOrder ?? RecommendedPromoteOrder,
+                DedupMinSize = dto.DedupMinSize,
+                DedupThreads = dto.DedupThreads,
+                DbPath = dto.DbPath ?? "",
+            };
         }
         catch
         {
@@ -94,7 +125,31 @@ public sealed class Settings
     {
         var dir = DefaultConfigDir;
         Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, "settings.json"),
-            JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        var dto = new SettingsDto
+        {
+            DataRoot = DataRoot,
+            PicRoot = PicRoot,
+            Months = Months,
+            BatchSize = BatchSize,
+            PromoteOrder = PromoteOrder,
+            DedupMinSize = DedupMinSize,
+            DedupThreads = DedupThreads,
+            DbPath = DbPath,
+        };
+        using var stream = File.Create(Path.Combine(dir, "settings.json"));
+        new DataContractJsonSerializer(typeof(SettingsDto)).WriteObject(stream, dto);
+    }
+
+    [DataContract]
+    private sealed class SettingsDto
+    {
+        [DataMember] public string? DataRoot { get; set; }
+        [DataMember] public string? PicRoot { get; set; }
+        [DataMember] public string? Months { get; set; }
+        [DataMember] public int BatchSize { get; set; } = 1000;
+        [DataMember] public string? PromoteOrder { get; set; }
+        [DataMember] public long DedupMinSize { get; set; } = 4096;
+        [DataMember] public int DedupThreads { get; set; } = 8;
+        [DataMember] public string? DbPath { get; set; }
     }
 }

@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.IO;
 
 namespace QQDataOptimizer.Services;
 
@@ -17,15 +18,16 @@ internal static class ImageHeader
             using var fs = new FileStream(path, FileMode.Open, FileAccess.Read,
                 FileShare.ReadWrite | FileShare.Delete, 4096, FileOptions.SequentialScan);
 
-            Span<byte> head = stackalloc byte[30];
+            var scratch = new byte[30];
             var n = 0;
-            while (n < head.Length)
+            while (n < scratch.Length)
             {
-                var read = fs.Read(head[n..]);
+                var read = fs.Read(scratch, n, scratch.Length - n);
                 if (read <= 0)
                     break;
                 n += read;
             }
+            Span<byte> head = scratch;
 
             // PNG（注意：真实数据中存在扩展名是 .jpg、内容实际是 PNG 的缩略图，因此按文件头判断）
             if (n >= 24 && head[0] == 0x89 && head[1] == 0x50 && head[2] == 0x4E && head[3] == 0x47

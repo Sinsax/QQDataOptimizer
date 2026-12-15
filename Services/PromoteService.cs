@@ -31,8 +31,10 @@ public static class PromoteService
                 var oDir = Path.Combine(picRoot, r.Month, "Ori");
                 Directory.CreateDirectory(oDir);
 
-                foreach (var (baseName, variants) in r.KeepVariants)
+                foreach (var kv in r.KeepVariants)
                 {
+                    var baseName = kv.Key;
+                    var variants = kv.Value;
                     ct.ThrowIfCancellationRequested();
                     done++;
 
@@ -98,9 +100,11 @@ public static class PromoteService
         long bestBytes = -1;
         var bestRank = int.MaxValue;
 
-        foreach (var (key, entry) in variants)
+        foreach (var kv in variants)
         {
-            if (!key.StartsWith('_'))
+            var key = kv.Key;
+            var entry = kv.Value;
+            if (key.Length == 0 || key[0] != '_')
                 continue;
             if (!ImageHeader.TryReadDimensions(entry.Path, out var width, out var height))
                 continue;
@@ -138,7 +142,7 @@ public static class PromoteService
     private static string NormalizeOrderKey(string value)
     {
         var trimmed = value.Trim();
-        return trimmed.StartsWith('_') ? trimmed : "_" + trimmed;
+        return trimmed.Length > 0 && trimmed[0] == '_' ? trimmed : "_" + trimmed;
     }
 
     /// <summary>复核：统计仍无 Ori 的基名数。</summary>

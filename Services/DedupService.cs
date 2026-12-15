@@ -23,7 +23,7 @@ public static class DedupService
         var months = PicScanner.ListMonths(picRoot, null);
         var ntData = Path.GetDirectoryName(picRoot) ?? string.Empty;
         var dirs = new List<string>();
-        foreach (var s in scope.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var s in TextUtil.SplitTrimmed(scope, ','))
         {
             switch (s)
             {
@@ -72,7 +72,7 @@ public static class DedupService
     {
         using var fs = File.OpenRead(path);
         using var md5 = MD5.Create();
-        return Convert.ToHexStringLower(md5.ComputeHash(fs));
+        return BitConverter.ToString(md5.ComputeHash(fs)).Replace("-", "").ToLowerInvariant();
     }
 
     /// <summary>扫描并分组，返回报告；哈希结果写入缓存。分组供后续 execute 使用。</summary>
@@ -114,18 +114,20 @@ public static class DedupService
         {
             var hashWatch = Stopwatch.StartNew();
             var done = 0;
-            await Parallel.ForEachAsync(toHash, new ParallelOptions
+            await Task.Run(() =>
             {
-                MaxDegreeOfParallelism = Math.Max(1, threads),
-                CancellationToken = ct,
-            }, (file, _) =>
-            {
-                md5Map[file.Path] = Md5File(file.Path);
-                var d = Interlocked.Increment(ref done);
-                if (d % 5000 == 0)
-                    progress?.Report(new ProgressInfo("hash", d, toHash.Count));
-                return ValueTask.CompletedTask;
-            }).ConfigureAwait(false);
+                Parallel.ForEach(toHash, new ParallelOptions
+                {
+                    MaxDegreeOfParallelism = Math.Max(1, threads),
+                    CancellationToken = ct,
+                }, file =>
+                {
+                    md5Map[file.Path] = Md5File(file.Path);
+                    var d = Interlocked.Increment(ref done);
+                    if (d % 5000 == 0)
+                        progress?.Report(new ProgressInfo("hash", d, toHash.Count));
+                });
+            }, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             progress?.Report(new ProgressInfo("hash", toHash.Count, toHash.Count));
             var writeWatch = Stopwatch.StartNew();
@@ -310,9 +312,9 @@ public static class DedupService
     {
         try
         {
-            using var fs = File.OpenHandle(path,
+            using var fs = new FileStream(path,
                 FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            if (!GetFileInformationByHandle(fs, out var info))
+            if (!GetFileInformationByHandle(fs.SafeFileHandle, out var info))
                 return 0;
             return ((ulong)info.VolumeSerialNumber << 32) | ((ulong)info.FileIndexHigh << 16) | info.FileIndexLow;
         }
@@ -327,9 +329,9 @@ public static class DedupService
     {
         try
         {
-            using var fs = File.OpenHandle(path,
+            using var fs = new FileStream(path,
                 FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            return GetFileInformationByHandle(fs, out var info) ? (int)info.NumberOfLinks : 0;
+            return GetFileInformationByHandle(fs.SafeFileHandle, out var info) ? (int)info.NumberOfLinks : 0;
         }
         catch
         {
@@ -341,5 +343,5 @@ public static class DedupService
 internal static class DateTimeExtensions
 {
     public static double ToUnixSeconds(this DateTime utc)
-        => utc.Subtract(DateTime.UnixEpoch).TotalSeconds;
+        => utc.Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds;
 }

@@ -140,7 +140,7 @@ public static class ProcessingStateService
         if (string.IsNullOrWhiteSpace(mode))
             return (true, false, false); // 旧记录缺范围时按历史默认“图片”处理
         bool image = false, emoji = false, video = false;
-        foreach (var token in mode.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var token in TextUtil.SplitTrimmed(mode, ','))
         {
             switch (token.ToLowerInvariant())
             {
