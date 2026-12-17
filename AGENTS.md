@@ -116,8 +116,14 @@ QQDataOptimizer/
 - 合成端到端测试（2026-12-16，net48 版）：在隔离目录创建 `Pic/2025-02/Ori`（3 文件）、`Thumb`（2 Safe + 2 Keep 两档位）、`Emoji` 2 个重复、`Video` 2 个重复；通过真实 `WorkbenchViewModel` 扫描 → 永久清理 2 → 复制补回选 `_720` → 去重 3 组/3 新链接；`Dedup.Verify` `missing=0, nlinkMulti=6`；23 项断言全部通过。
 - UI Automation（WPF）：`ScanButton` 存在且可点击，点击后日志显示全源扫描完成，无错误；独立 Costura EXE 单文件启动约 1.7s，SQLite 原生库正常。
 - 历史验证基准（真实 Pic 数据，C# 服务层与 Python 参考一致）：49 个月；Ori 文件 540,926 / 基名 537,855；去重报告 42,129 组 / 128,183 副本 / 44.12 GB；增量哈希缓存命中 540,929 / 新哈希 13。
-- 当前 Release：`v0.2.1`（WPF 界面打磨版）；旧 WinUI `v0.1.2` 与 WPF `v0.2.0` 已被取代。
+- 当前 Release：`v0.2.2`（WPF 界面打磨版 + 侧栏滚动条修正）；旧版本已被取代。
 - `%TEMP%` / `artifacts/` 下的测试目录、截图和探针不随仓库提交。
+
+## 在 DSH 中展示本地图片
+
+- 回复里引用工作区截图/图片时，Markdown 用**工作区相对路径**（如 `![说明](./artifacts/ui-v2.png)` 或 `artifacts/...`）；DSH 会按会话 cwd 解析（`ChatView.fileImages.resolve` → `resolveWorkspacePath`）。
+- 不要写 `/F:/...`：前导斜杠会被当成盘根，实际解析成 `F:\F:\...` 导致 404、只显示 alt 文本。若必须用绝对路径，写原生 Windows 路径 `F:/...`。
+- 更稳的展示方式：直接调用 `read_image` 工具让图片作为工具结果附件出现，不依赖 Markdown 路径解析。
 
 ## 数据与发布注意
 
