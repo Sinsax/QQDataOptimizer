@@ -130,3 +130,4 @@ QQDataOptimizer/
 - 不要提交个人 QQ 号、本机用户名/路径、真实数据库或日志；文档中一律使用 `<QQ数据根目录>` 等占位符。
 - 清理默认移入回收站（空间未释放）；永久删除不可恢复；`*.qqdedup.tmp` 残留检查。
 - 单文件 EXE 未签名，Windows SmartScreen 可能提示未知发布者。
+- Release 资产使用带版本号的文件名 `QQDataOptimizer-v<version>.exe`，`SHA256SUMS.txt` 内也写该文件名；源码构建产物仍是 `QQDataOptimizer.exe`。
