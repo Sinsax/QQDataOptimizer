@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using QQDataOptimizer.Common;
 using QQDataOptimizer.Services;
@@ -22,12 +24,21 @@ public partial class MainWindow : Window
     private ProgressInfo? _pendingProgress;
     private int _progressDispatchScheduled;
     private int _refreshToken;
+    private double _progressPercent;
+    private bool _progressIndeterminate;
 
     public MainWindow()
     {
         InitializeComponent();
         DataContext = VM;
         SidebarOpsList.ItemsSource = _ops;
+        StateChanged += Window_StateChanged;
+        ProgressTrack.SizeChanged += ProgressTrack_SizeChanged;
+
+        // 小屏幕/高缩放下按工作区等比缩小，避免窗口底部超出屏幕。
+        var area = SystemParameters.WorkArea;
+        Width = Math.Min(Width, Math.Max(MinWidth, area.Width * 0.94));
+        Height = Math.Min(Height, Math.Max(MinHeight, area.Height * 0.94));
 
         VM.Log += AppendLog;
         VM.ProgressReport += OnProgressReport;
@@ -45,6 +56,23 @@ public partial class MainWindow : Window
             AppLog.Info("窗口", "单页工作台已加载");
         };
         Closing += (_, _) => AppLog.Info("窗口", "主窗口关闭，应用退出");
+    }
+
+    // ======================= 一体化标题栏 =======================
+
+    private void MinButton_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void MaxButton_Click(object sender, RoutedEventArgs e)
+        => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Window_StateChanged(object? sender, EventArgs e)
+    {
+        var maximized = WindowState == WindowState.Maximized;
+        MaxButtonGlyph.Text = maximized ? "\uE923" : "\uE922";
+        MaxButton.ToolTip = maximized ? "还原" : "最大化";
+        RootLayout.Margin = maximized ? new Thickness(7) : new Thickness(0);
     }
 
     private void VM_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -172,20 +200,17 @@ public partial class MainWindow : Window
         switch (p.State)
         {
             case ProgressState.Completed:
-                Progress.IsIndeterminate = false;
-                Progress.Value = 100;
+                SetProgressVisual(false, 100);
                 StatusText.Text = "✓ " + Join(stage, extra);
                 break;
 
             case ProgressState.Cancelled:
-                Progress.IsIndeterminate = false;
-                Progress.Value = 0;
+                SetProgressVisual(false, 0);
                 StatusText.Text = "已取消" + (string.IsNullOrWhiteSpace(extra) ? "" : " · " + extra);
                 break;
 
             case ProgressState.Failed:
-                Progress.IsIndeterminate = false;
-                Progress.Value = 0;
+                SetProgressVisual(false, 0);
                 StatusText.Text = "✗ " + Join(stage, extra);
                 LogExpander.IsExpanded = true;
                 break;
@@ -193,19 +218,59 @@ public partial class MainWindow : Window
             default:
                 if (p.Total <= 0)
                 {
-                    Progress.IsIndeterminate = true;
+                    SetProgressVisual(true, 0);
                     StatusText.Text = string.IsNullOrWhiteSpace(extra) ? stage + "…" : stage + " · " + extra;
                 }
                 else
                 {
                     var percent = Math.Min(Math.Max(p.Done * 100.0 / p.Total, 0), 100);
-                    Progress.Value = Math.Min(percent, 99);
-                    Progress.IsIndeterminate = false;
+                    SetProgressVisual(false, Math.Min(percent, 99));
                     var progress = $"{Math.Min(p.Done, p.Total)}/{p.Total}";
                     StatusText.Text = Join(stage + " " + progress, extra);
                 }
                 break;
         }
+    }
+
+    // ======================= 自绘圆角进度条 =======================
+
+    private void SetProgressVisual(bool indeterminate, double percent)
+    {
+        _progressIndeterminate = indeterminate;
+        _progressPercent = percent;
+        if (indeterminate)
+        {
+            ProgressFill.Width = 0;
+            ProgressMarquee.Visibility = Visibility.Visible;
+            StartMarqueeAnimation();
+        }
+        else
+        {
+            ProgressMarquee.Visibility = Visibility.Collapsed;
+            MarqueeTransform.BeginAnimation(TranslateTransform.XProperty, null);
+            if (ProgressTrack.ActualWidth > 0)
+                ProgressFill.Width = ProgressTrack.ActualWidth * Math.Min(percent, 100) / 100.0;
+        }
+    }
+
+    private void ProgressTrack_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_progressIndeterminate)
+            StartMarqueeAnimation();
+        else if (ProgressTrack.ActualWidth > 0)
+            ProgressFill.Width = ProgressTrack.ActualWidth * Math.Min(_progressPercent, 100) / 100.0;
+    }
+
+    private void StartMarqueeAnimation()
+    {
+        var width = ProgressTrack.ActualWidth;
+        if (width <= 0)
+            return;
+        var animation = new DoubleAnimation(-ProgressMarquee.Width, width, TimeSpan.FromSeconds(1.6))
+        {
+            RepeatBehavior = RepeatBehavior.Forever,
+        };
+        MarqueeTransform.BeginAnimation(TranslateTransform.XProperty, animation);
     }
 
     private static string Join(string head, string? tail)

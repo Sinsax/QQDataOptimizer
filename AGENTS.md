@@ -93,6 +93,11 @@ QQDataOptimizer/
 - 侧栏 `RefreshSidebar` 在后台线程读取 `HashCacheDb`（数据源计数、最近扫描、最近 10 条 `ops_log`），通过 `Dispatcher.BeginInvoke` 更新文本与 `ObservableCollection<OpsItem>`。
 - 高级选项（Expander）：月份筛选、重建哈希缓存、数据库路径/选择、日志目录、打开日志、导出 CSV。
 - 没有 WinUI / Windows App SDK / XAML Islands 引用；不要重新引入 `Microsoft.UI.Xaml`。
+- 窗口用 `WindowChrome` 自定义标题栏（`WindowStyle=None`，`CaptionHeight=58`），最小化/最大化/关闭在 `MainWindow.xaml.cs`；最大化时给 `RootLayout.Margin=7` 防裁切；构造时按 `SystemParameters.WorkArea` 限制默认宽高。
+- 布局：左侧 `MainScroll`（Hero → 步骤0 → 步骤1|2 → 进度|步骤3 → 高级选项）；右侧 318px 状态栏固定底部按钮。
+- 进度条为自绘 `ProgressTrack`（`ProgressFill` + `ProgressMarquee`），`SetProgressVisual(indeterminate, percent)` 驱动；不要换回默认 `ProgressBar`。
+- `Common/WpfConverters.cs` 的 `IntEqualsConverter` 用于 `CleanMode` 的两个 `RadioButton`；类型用 `TypeChip` CheckBox 模板、操作用 `ActionCheck` + `CleanTile`/`PromoteTile`/`DedupTile` 选中变色。
+- 窗口级隐式样式 `SlimScrollBar` 覆盖全部 ScrollBar；`InputTextBox` 是圆角 TextBox 模板（需要 `PART_ContentHost`）。
 
 ## net48 兼容注意事项（勿回退）
 
@@ -111,7 +116,7 @@ QQDataOptimizer/
 - 合成端到端测试（2026-12-16，net48 版）：在隔离目录创建 `Pic/2025-02/Ori`（3 文件）、`Thumb`（2 Safe + 2 Keep 两档位）、`Emoji` 2 个重复、`Video` 2 个重复；通过真实 `WorkbenchViewModel` 扫描 → 永久清理 2 → 复制补回选 `_720` → 去重 3 组/3 新链接；`Dedup.Verify` `missing=0, nlinkMulti=6`；23 项断言全部通过。
 - UI Automation（WPF）：`ScanButton` 存在且可点击，点击后日志显示全源扫描完成，无错误；独立 Costura EXE 单文件启动约 1.7s，SQLite 原生库正常。
 - 历史验证基准（真实 Pic 数据，C# 服务层与 Python 参考一致）：49 个月；Ori 文件 540,926 / 基名 537,855；去重报告 42,129 组 / 128,183 副本 / 44.12 GB；增量哈希缓存命中 540,929 / 新哈希 13。
-- 当前 Release：旧 WinUI `v0.1.2` 由 WPF `v0.2.0` 取代。
+- 当前 Release：`v0.2.1`（WPF 界面打磨版）；旧 WinUI `v0.1.2` 与 WPF `v0.2.0` 已被取代。
 - `%TEMP%` / `artifacts/` 下的测试目录、截图和探针不随仓库提交。
 
 ## 数据与发布注意
